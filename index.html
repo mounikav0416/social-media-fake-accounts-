@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Single Account Threat Intelligence</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: #0b0f19;
+    color: #ffffff !important;
+    font-family: Arial, sans-serif;
+}
+
+/* Force all text white */
+* {
+    color: #ffffff !important;
+}
+
+/* Cards */
+.card {
+    background: #141b2d;
+    border: 1px solid #1f2a44;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* Input */
+input.form-control {
+    background-color: #1e2638;
+    color: #ffffff !important;
+    border: 1px solid #2e3b5e;
+}
+
+input::placeholder {
+    color: #9aa5c3 !important;
+}
+
+/* Alert */
+.alert-high {
+    background: #3a0f0f;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    text-align: center;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+}
+
+/* Progress bars */
+.progress {
+    height: 18px;
+    background-color: #1e2638;
+}
+
+.progress-bar {
+    font-size: 12px;
+}
+
+/* Table fix (if you add tables later) */
+table, th, td {
+    color: #ffffff !important;
+}
+</style>
+</head>
+
+<body class="p-4">
+
+<div class="container">
+
+<h1 class="text-center text-info mb-4">
+🛡 Single Account Behaviour Intelligence
+</h1>
+
+<div class="card">
+<form method="POST">
+<input class="form-control"
+       name="username"
+       placeholder="Enter Account Username"
+       required>
+<button class="btn btn-info w-100 mt-3">
+Analyze Account
+</button>
+</form>
+</div>
+
+{% if result %}
+
+{% if result.risk_level == "High" %}
+<div class="alert-high">
+⚠ HIGH RISK COORDINATED BEHAVIOUR DETECTED
+</div>
+{% endif %}
+
+<div class="card">
+<h4>@{{ result.username }}</h4>
+<p><strong>Bot Probability:</strong> {{ result.bot_probability }}%</p>
+<p><strong>Threat Classification:</strong> {{ result.threat_label }}</p>
+</div>
+
+<div class="card">
+<h5>Risk Breakdown</h5>
+
+<p>Timing Risk</p>
+<div class="progress mb-2">
+<div class="progress-bar bg-danger"
+     style="width: {{ result.timing_risk }}%">
+{{ result.timing_risk }}%
+</div>
+</div>
+
+<p>Linguistic Risk</p>
+<div class="progress mb-2">
+<div class="progress-bar bg-warning"
+     style="width: {{ result.linguistic_risk }}%">
+{{ result.linguistic_risk }}%
+</div>
+</div>
+
+<p>Network Risk</p>
+<div class="progress mb-2">
+<div class="progress-bar bg-info"
+     style="width: {{ result.network_risk }}%">
+{{ result.network_risk }}%
+</div>
+</div>
+
+<p>Burst Risk</p>
+<div class="progress mb-2">
+<div class="progress-bar bg-danger"
+     style="width: {{ result.burst_risk }}%">
+{{ result.burst_risk }}%
+</div>
+</div>
+
+</div>
+
+<div class="card">
+<h5>Behavioural Fingerprint</h5>
+<canvas id="radarChart"></canvas>
+</div>
+
+<div class="card">
+<h5>Intelligence Report</h5>
+<p style="white-space: pre-line;">
+{{ result.intelligence_summary }}
+</p>
+</div>
+
+<script>
+new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+        labels: {{ result.features | tojson }},
+        datasets: [{
+            label: 'Behaviour Profile',
+            data: {{ result.feature_values | tojson }},
+            backgroundColor: 'rgba(0,255,255,0.2)',
+            borderColor: 'cyan'
+        }]
+    }
+});
+</script>
+
+{% endif %}
+
+</div>
+</body>
+</html>
